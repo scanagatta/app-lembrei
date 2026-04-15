@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#6366f1">
+    <title>Lembrei</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="style.css">
+
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Lembrei">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="icon" type="image/png" href="icon-192.png">
+
+    <link rel="manifest" href="manifest.json">
+</head>
+<body>
+
+<div class="app-wrapper">
+    <div class="sidebar d-none d-md-flex">
+        <h4 class="brand-title"><i class="bi bi-diagram-3-fill me-2"></i>Lembrei</h4>
+        <div class="nav-group">
+            <div class="nav-item active" onclick="app.setView('home')"><i class="bi bi-mic"></i> Capturar</div>
+            <div class="nav-item" onclick="app.setView('search')"><i class="bi bi-search"></i> Buscar</div>
+        </div>
+        <div class="mt-auto"><hr><div class="text-muted small mb-2">Dados salvos no navegador</div></div>
+    </div>
+
+    <div class="main-content">
+        <div class="top-bar">
+            <div>
+                <h5 class="m-0 fw-bold text-dark" id="pageTitle">Salvar Memória</h5>
+                <div id="statusIndicator" class="badge bg-light text-secondary fw-normal mt-1"><i class="bi bi-geo-alt"></i> GPS...</div>
+            </div>
+            <button class="btn btn-sm btn-outline-secondary rounded-pill" onclick="app.exportData()"><i class="bi bi-download"></i> <span class="d-none d-sm-inline">Backup</span></button>
+        </div>
+
+        <div id="view-home" class="view-section d-flex">
+            <div class="capture-area">
+                <div class="smart-input-box position-relative">
+                    <textarea id="inputCapture" placeholder="Digite ou use o microfone..."></textarea>
+                    <button class="btn-clear" onclick="app.clearInput('capture')"><i class="bi bi-x-circle-fill"></i></button>
+                    <div class="recording-badge" id="badge-capture"><span class="pulse-dot"></span> Ouvindo...</div>
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <div class="d-flex gap-2">
+                            <button class="mic-btn" id="btnMicCapture"><i class="bi bi-mic-fill"></i></button>
+                            <button class="mic-btn" onclick="app.forceLocationUpdate()"><i class="bi bi-geo-alt-fill"></i></button>
+                        </div>
+                        <button class="btn btn-primary px-4 rounded-pill shadow-sm" onclick="app.saveMemory()">Salvar</button>
+                    </div>
+                </div>
+            </div>
+            <div class="feed-header">Últimas Memórias</div>
+            <div class="memory-feed" id="recentList"></div>
+        </div>
+
+        <div id="view-search" class="view-section d-none">
+            <div class="p-3 bg-white border-bottom sticky-top">
+                <div class="position-relative">
+                    <div class="input-group input-group-lg search-group shadow-sm">
+                        <span class="input-group-text bg-light border-0 ps-3"><i class="bi bi-search"></i></span>
+                        <input type="text" id="inputSearch" class="form-control bg-light border-0" placeholder="Buscar...">
+                        <button class="btn bg-light border-0 text-primary pe-3" id="btnMicSearch"><i class="bi bi-mic-fill"></i></button>
+                    </div>
+                    <button class="btn-clear search-clear" onclick="app.clearInput('search')" style="top: 12px; right: 50px;"><i class="bi bi-x-circle-fill"></i></button>
+                    <div class="recording-badge" id="badge-search" style="bottom: -30px; left: 0;"><span class="pulse-dot"></span> Ouvindo...</div>
+                </div>
+            </div>
+            <div class="memory-feed pt-4" id="searchResults"><div class="text-center mt-5 text-muted">Digite para buscar...</div></div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav d-md-none">
+        <div class="nav-item-mobile active" id="nav-home" onclick="app.setView('home')"><i class="bi bi-mic-fill"></i><span>Capturar</span></div>
+        <div class="nav-item-mobile" id="nav-search" onclick="app.setView('search')"><i class="bi bi-search"></i><span>Buscar</span></div>
+    </nav>
+</div>
+
+<div class="modal fade" id="mapModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content">
+            <div class="modal-header bg-light py-2">
+                <h5 class="modal-title fs-6 fw-bold"><i class="bi bi-geo-alt-fill text-danger me-2"></i>Localização da Memória</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0">
+                <iframe id="mapFrame" width="100%" height="100%" frameborder="0" style="border:0" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js')
+                .then(reg => console.log('PWA registrado:', reg.scope))
+                .catch(err => console.log('Falha PWA:', err));
+        });
+    }
+</script>
+
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
